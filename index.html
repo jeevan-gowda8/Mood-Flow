@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MoodFlow — Your Daily Wellness Companion</title>
+<link rel="icon" type="image/png" href="assets/mood.png">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+<canvas id="bg-canvas"></canvas>
+<div class="noise"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div class="toast" id="toast"></div>
+
+<div class="app">
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><div class="logo-dot"></div>MoodFlow</div>
+  <div class="nav-controls">
+    <button class="lang-btn active" data-lang="en" onclick="setLang(this)">EN</button>
+    <button class="lang-btn" data-lang="hi" onclick="setLang(this)">HI</button>
+    <button class="lang-btn" data-lang="kn" onclick="setLang(this)">KN</button>
+    <div class="nav-divider"></div>
+    <button class="nav-icon-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow"><span class="eyebrow-line"></span>Your daily wellness ritual<span class="eyebrow-line"></span></div>
+  <h1>How are you<br><em id="heroMoodWord">feeling</em> today?</h1>
+  <p class="hero-sub">Pick your mood, get a curated quote and a song in English, Hindi or real Kannada — then breathe, journal, and track your journey.</p>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="boost" onclick="switchTab(this)"><span class="tab-icon">✨</span><span>Mood Boost</span></button>
+  <button class="tab-btn" data-tab="breathe" onclick="switchTab(this)"><span class="tab-icon">🌬</span><span>Breathe</span></button>
+  <button class="tab-btn" data-tab="journal" onclick="switchTab(this)"><span class="tab-icon">📓</span><span>Journal</span></button>
+  <button class="tab-btn" data-tab="history" onclick="switchTab(this)"><span class="tab-icon">📊</span><span>History</span></button>
+</div>
+
+<!-- ══ TAB: BOOST ══ -->
+<div class="panel active" id="tab-boost">
+  <div class="section-label">Choose your mood</div>
+  <div class="mood-grid">
+    <div class="mood-card" data-mood="happy" onclick="selectMood(this)"><div class="mood-check">✓</div><div class="mood-emoji-wrap">✨</div><div class="mood-name">Happy</div><div class="mood-desc">Joyful &amp; bright</div></div>
+    <div class="mood-card" data-mood="sad" onclick="selectMood(this)"><div class="mood-check">✓</div><div class="mood-emoji-wrap">🌧</div><div class="mood-name">Sad</div><div class="mood-desc">Need comfort</div></div>
+    <div class="mood-card" data-mood="stressed" onclick="selectMood(this)"><div class="mood-check">✓</div><div class="mood-emoji-wrap">🔥</div><div class="mood-name">Stressed</div><div class="mood-desc">Overwhelmed</div></div>
+    <div class="mood-card" data-mood="low" onclick="selectMood(this)"><div class="mood-check">✓</div><div class="mood-emoji-wrap">🌙</div><div class="mood-name">Low Energy</div><div class="mood-desc">Need a spark</div></div>
+  </div>
+
+  <div class="intensity-row">
+    <div class="intensity-label"><span>Intensity</span><span id="intensityVal">5 / 10</span></div>
+    <input type="range" min="1" max="10" value="5" id="intensitySlider" oninput="updateSlider(this)" style="--pct:50%">
+    <div class="intensity-emojis"><span>😌</span><span>😐</span><span>😤</span></div>
+  </div>
+
+  <div class="boost-wrap">
+    <button class="boost-btn" onclick="boostMood(event)"><div class="boost-icon">✦</div><span>Generate My Boost</span></button>
+  </div>
+</div>
+
+<!-- ══ TAB: BREATHE ══ -->
+<div class="panel" id="tab-breathe">
+  <div class="breathing-wrap">
+    <div class="breath-title">Guided Breathing</div>
+    <div class="breath-sub">Select a technique and let it guide your calm</div>
+    <div class="breath-circle-wrap">
+      <div class="breath-ring-outer"></div>
+      <div class="breath-circle" id="breathCircle">
+        <div class="breath-text" id="breathText">Ready</div>
+        <div class="breath-count" id="breathCount">—</div>
+        <div class="breath-phase" id="breathPhase">press start</div>
+      </div>
+    </div>
+    <div class="breath-progress-wrap">
+      <div class="breath-progress-track"><div class="breath-progress-fill" id="breathProgressFill"></div></div>
+    </div>
+    <div class="breath-cycles" id="breathCycles" style="margin-top:8px;font-size:12px;color:var(--text3)">Cycles: 0</div>
+    <div class="breath-controls" style="margin-top:20px">
+      <button class="breath-btn primary" id="breathStartBtn" onclick="toggleBreath()">Start</button>
+      <button class="breath-btn" onclick="resetBreath()">Reset</button>
+    </div>
+    <div class="technique-row">
+      <div class="tech-btn active" data-tech="478" onclick="setTechnique(this)"><div class="tech-name">4-7-8</div><div class="tech-desc">Calm anxiety</div></div>
+      <div class="tech-btn" data-tech="box" onclick="setTechnique(this)"><div class="tech-name">Box</div><div class="tech-desc">Focus &amp; balance</div></div>
+      <div class="tech-btn" data-tech="simple" onclick="setTechnique(this)"><div class="tech-name">Simple</div><div class="tech-desc">Beginners</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB: JOURNAL ══ -->
+<div class="panel" id="tab-journal">
+  <div class="journal-wrap">
+    <div class="journal-form">
+      <div class="journal-date" id="journalDate"></div>
+      <div class="section-label" style="margin-bottom:10px">How are you feeling right now?</div>
+      <div class="journal-mood-row">
+        <div class="j-mood" data-jmood="happy" onclick="selectJMood(this)">😊</div>
+        <div class="j-mood" data-jmood="sad" onclick="selectJMood(this)">😢</div>
+        <div class="j-mood" data-jmood="stressed" onclick="selectJMood(this)">😤</div>
+        <div class="j-mood" data-jmood="low" onclick="selectJMood(this)">😴</div>
+        <div class="j-mood" data-jmood="grateful" onclick="selectJMood(this)">🙏</div>
+        <div class="j-mood" data-jmood="excited" onclick="selectJMood(this)">🤩</div>
+      </div>
+      <textarea class="journal-text" id="journalText" placeholder="Write freely about how you feel today..."></textarea>
+      <button class="journal-save" onclick="saveJournal()">Save Entry</button>
+    </div>
+    <div class="section-label">Past entries</div>
+    <div class="journal-entries" id="journalEntries"><div style="color:var(--text3);font-size:13px;padding:12px 0">No entries yet. Write your first one above.</div></div>
+  </div>
+</div>
+
+<!-- ══ TAB: HISTORY ══ -->
+<div class="panel" id="tab-history">
+  <div class="history-wrap">
+    <div class="chart-card">
+      <div class="chart-title">Mood frequency this session</div>
+      <div class="bar-chart" id="barChart"></div>
+      <div class="mood-legend">
+        <div class="legend-item"><div class="legend-dot" style="background:var(--happy)"></div>Happy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--sad)"></div>Sad</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--stressed)"></div>Stressed</div>
+        <div class="legend-item"><div class="legend-dot" style="background:var(--low)"></div>Low Energy</div>
+      </div>
+    </div>
+    <div class="history-stats">
+      <div class="h-stat"><div class="h-stat-num" id="hTotal">0</div><div class="h-stat-label">Total Boosts</div></div>
+      <div class="h-stat"><div class="h-stat-num" id="hFavMood">—</div><div class="h-stat-label">Top Mood</div></div>
+      <div class="h-stat"><div class="h-stat-num" id="hJournals">0</div><div class="h-stat-label">Journal Entries</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div class="result-section" id="resultSection">
+  <div class="section-label">Your personalised boost</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-label"><span>Quotes explored</span><span id="progressLabel">0 / 12</span></div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+  </div>
+  <div class="quote-card" id="quoteCard">
+    <span class="quote-flourish">"</span>
+    <p class="quote-body" id="quoteText"></p>
+    <div class="quote-meta">
+      <div class="quote-tags"><span class="tag tag-mood" id="tagMood"></span><span class="tag tag-lang" id="tagLang"></span></div>
+      <div class="quote-actions">
+        <div class="q-action" onclick="copyQuote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg><span id="copyLabel">Copy</span></div>
+        <div class="q-action" onclick="shareQuote()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Share</div>
+      </div>
+    </div>
+  </div>
+  <div class="song-card">
+    <div class="album-art"><div class="album-art-inner" id="albumInner"></div><div class="vinyl"></div></div>
+    <div class="song-details">
+      <div class="song-eyebrow">Suggested Track</div>
+      <div class="song-name" id="songName"></div>
+      <div class="song-sub" id="songSub"></div>
+      <div class="waveform" id="waveform"></div>
+    </div>
+    <a class="play-btn" id="playBtn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21"/></svg></a>
+  </div>
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num" id="statBoosts">0</div><div class="stat-label">Boosts</div></div>
+    <div class="stat-card"><div class="stat-num" id="statMood">—</div><div class="stat-label">Mood</div></div>
+    <div class="stat-card"><div class="stat-num" id="statLang">EN</div><div class="stat-label">Language</div></div>
+    <div class="stat-card"><div class="stat-num" id="statIntensity">5</div><div class="stat-label">Intensity</div></div>
+  </div>
+  <div class="affirmation-strip"><div class="affirmation-icon">💫</div><span id="affirmText"></span></div>
+</div>
+
+<div class="streak-section">
+  <div class="streak-card">
+    <div class="streak-left"><div class="streak-flame">🔥</div><div><div class="streak-count" id="streakCount">1</div><div class="streak-text">day wellness streak</div></div></div>
+    <div class="streak-days" id="streakDays"></div>
+  </div>
+</div>
+
+<footer><span>MoodFlow &copy; 2025 — Your Daily Wellness Companion</span><span>EN &middot; HI &middot; KN</span></footer>
+</div><!-- /app -->
+
+<script src="main.js"></script>
+</body>
+</html>
